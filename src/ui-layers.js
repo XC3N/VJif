@@ -82,6 +82,23 @@ function buildLayers(){
           fetchPicture(u).then(g => loadInto(d, g.blob, g.name).then(() => selectBgSlot(d)), err => { toast(`Can't fetch that picture (${err.message}). A site that doesn't allow other sites to read its pictures can't be loaded from a drop — save the file and drag it in instead.`); }); return; }
         for (const f of files){ let d = -1; for (let k = BG0; k < BG0 + N_BG; k++) if (!pads[k].gif && !pads[k].loading && !used.has(k)){ d = k; break; } if (d < 0){ toast('Background\'s 6 slots are full'); break; } used.add(d); const dd = d; loadInto(dd, f, f.name).then(() => selectBgSlot(dd)); } });
     }
+    if (li !== BG_LAYER){                              // Midground / Foreground / Overlay: a GIF dropped on the card (a file, a pool GIF, or a picture dragged from another page) loads into the layer's next empty pad and starts playing there
+      const extDrop = T => !T.includes(CLIP_MIME) && !T.includes(SCENE_MIME) && (T.includes(POOL_MIME) || T.includes('Files') || T.includes('text/uri-list') || T.includes('text/html') || T.includes('text/plain'));
+      row.addEventListener('dragover', e => { if (!extDrop(e.dataTransfer.types)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; row.classList.add('dropzone'); });
+      row.addEventListener('drop', e => { if (!extDrop(e.dataTransfer.types)) return; e.preventDefault(); e.stopPropagation(); row.classList.remove('dropzone');
+        const used = new Set(), next = () => nextEmpty(li === GLOBAL_LAYER ? 9 : 0, used);
+        const toLayer = p => { if (pads[p].gif) padToLayer(p, li); };
+        const ph = e.dataTransfer.getData(POOL_MIME);
+        if (ph){ const m = pool.find(m => m.hash === ph), d = next(); if (!m) return; if (d < 0) return toast(`${LNAMES[li]}'s 9 pads are full`); putMedia(m, d); toLayer(d); return; }
+        const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.(gif|webp|png|apng)$/i.test(f.name));
+        if (files.length){
+          for (const f of files){ const d = next(); if (d < 0){ toast(`${LNAMES[li]}'s 9 pads are full`); break; } used.add(d); loadInto(d, f, f.name).then(() => toLayer(d)); }
+          return; }
+        const u = dropUrls(e.dataTransfer); if (!u.length) return;
+        const d = next(); if (d < 0) return toast(`${LNAMES[li]}'s 9 pads are full`);
+        used.add(d);
+        fetchPicture(u).then(g => loadInto(d, g.blob, g.name).then(() => toLayer(d)), err => { toast(`Can't fetch that picture (${err.message}). A site that doesn't allow other sites to read its pictures can't be loaded from a drop — save the file and drag it in instead.`); }); });
+    }
     row.addEventListener('dragover', e => {
       if (!e.dataTransfer.types.includes(CLIP_MIME)) return;
       if (chipDrag && chipDrag.li !== li && !layerTakes(li, chipDrag.pad)){ e.dataTransfer.dropEffect = 'none'; row.classList.remove('dropzone'); return; }   // a layer that doesn't take it isn't a target at all (0.89)
