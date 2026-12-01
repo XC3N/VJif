@@ -31,9 +31,7 @@ async def main():
       const U = gfxU(curGif(), clock.beat); return [on1, same, curGif().gfx.pixel.size, !!(U && U.pixel > 0), $('#fxEdit').classList.contains('gifl'), fxSt[i].on, scSt[i].on]; })()""")
     print('gif', r); assert r == [True, True, 16, True, True, False, False], r
     r = await pg.evaluate("(() => { fxModOpen('amt'); return fxModK; })()"); assert r is None, r   # no LFO on the GIF level
-    # GIF › FX tab: every effect, folded when off
-    r = await pg.evaluate("""(() => { $('#gTabs [data-v=gfx]').click(); const rows = [...document.querySelectorAll('.gfxrow')]; return [rows.length, rows.filter(x => !x.hidden).map(x => x.dataset.id).join()]; })()""")
-    print('tab', r); assert r == [12, 'pixel'], r
+    assert await pg.evaluate("!document.querySelector('#gTabs [data-v=gfx], [data-pane=gfx]')")   # 0.99.50: no FX tab in the GIF section
     # an older set saved with FX Local: its latched effects come back on the Scene level
     r = await pg.evaluate("""(async () => { const st = JSON.parse(snapshot()); delete st.fxLv; st.fxLocal = true; st.fxOn = st.fxOn.map((v, i) => i === 1 ? 1 : 0); delete st.sceneFx; await applySnapshot(st); return [fxSt[1].on, scSt[1].on]; })()""")
     print('migrate', r); assert r == [False, True], r

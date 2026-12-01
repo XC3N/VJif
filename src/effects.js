@@ -332,7 +332,6 @@ const modSize = (C, b, def) => { const v = fxMod(C, 'size', b); return v === nul
 // ---- a GIF's own effects (0.97, ID-223): GIF › FX. g.gfx = { [effect id]: { on, amt, style } }, run on that GIF alone ----
 const GFX_IDS = FX_DEFS.map(d => d.id);   // 0.99.27 (ID-223): every effect (0.97–0.99.26: seven of them)
 const GFX_STYLES = id => FX_DEFS[FXI[id]].styles;
-var gfxReady = true;   // (ui-gif runs before this file: it waits for this)
 var gfxPrevId = null;   // a GIF effect being previewed (its slider held, GIF level): shown on the selected GIF even while it's off
 const gfxLit = (g, id) => !!(g.gfx[id] && (g.gfx[id].on || (gfxPrevId === id && g === curGif())) && g.gfx[id].amt > 0);
 const gfxOn = g => !!(g && g.gfx && GFX_IDS.some(id => gfxLit(g, id)));
@@ -341,7 +340,7 @@ const gfxBase = i => { const D = fxFactory()[i]; return { on: false, amt: 0.8, s
 function gfxEntry(i, g = curGif()){ if (!g || i >= NFX) return null; const id = FX_DEFS[i].id; g.gfx = g.gfx || {};
   if (!g.gfx[id] || g.gfx[id].rate === undefined) g.gfx[id] = { ...gfxBase(i), ...(g.gfx[id] || {}) }; return g.gfx[id]; }
 // after a change: a new object (the redraw check keys on it), the GIF panel follows
-function gfxTouch(g = curGif()){ if (!g) return; g.gfx = { ...(g.gfx || {}) }; redraw.all = true; if (typeof syncGfxUI === 'function') syncGfxUI(g); }
+function gfxTouch(g = curGif()){ if (!g) return; g.gfx = { ...(g.gfx || {}) }; redraw.all = true; }
 function gfxKey(i){ const g = curGif(); if (!g) return toast2('GIF level: select a GIF first');
   const x = gfxEntry(i, g); x.on = !x.on; gfxTouch(g); syncFxUI(); toast2(`${FX_DEFS[i].name} on ${g.media.name || 'this GIF'}: ${x.on ? 'on' : 'off'}`); }
 function gfxU(g, b){
