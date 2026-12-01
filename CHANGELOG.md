@@ -4,6 +4,10 @@ Versions follow `major.minor.patch`. 1.0 comes once VJif has been played live on
 recording uploaded to the platforms). Until then, minor versions add features and patch versions fix things.
 The version shows in the About panel (click the logo). What still needs testing by hand is in `TESTS.md`.
 
+## 0.99.50 — 2026/12/01
+
+- GIF › Display › Shadow: X and Y now default to 0 (they started at 8). The sliders' double-click reset and the Shadow reset button go back to 0 too. Saved GIFs keep the offsets they were saved with.
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
