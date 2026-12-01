@@ -84,7 +84,7 @@
     <div id="gSmoothRow"><span class="twotog"><label for="gSmooth" title="Smooth when scaled (off: crisp pixels)">Smooth</label><label class="tog" title="Smooth when scaled (off: crisp pixels)"><input type="checkbox" id="gSmooth" data-def="1"></label></span><span class="twotog"><label for="gNoFx" title="Bypass layer effects (effects on All still apply)">Bypass FX</label><label class="tog" title="On: its layer's effects leave it alone (effects on All still apply)"><input type="checkbox" id="gNoFx" data-def="0"></label></span></div>
   </div>
   <div id="gifSettings" class="disabled">
-    <div class="seg tabs" id="gTabs"><button data-v="xf" title="Placement on its layer: position, size, turn, opacity, flips, crop">Transform</button><button data-v="play" class="on" title="How it plays: loop, speed, frames, trigger">Play</button><button data-v="colour" title="How the GIF shows: smoothing, key, colour, palette, shadow, swaps">Display</button><button data-v="gfx" title="This GIF's own effects: they run on it alone, before its layer's effects">FX</button><button data-v="auto" title="Automate placement, opacity and colour with LFOs">Auto</button></div>
+    <div class="seg tabs" id="gTabs"><button data-v="xf" title="Placement on its layer: position, size, turn, opacity, flips, crop">Transform</button><button data-v="play" class="on" title="How it plays: loop, speed, frames, trigger">Play</button><button data-v="colour" title="How the GIF shows: smoothing, key, colour, palette, shadow, swaps">Display</button><button data-v="auto" title="Automate placement, opacity and colour with LFOs">Auto</button></div>
     <div id="gPanes">
       <div data-pane="xf" class="off"><div id="xfPanel">
         <div class="sub" id="xfHead" style="margin-top:0"><span title="Where this GIF sits on its layer">Placement</span><span class="tag" id="xfTag"></span><span class="line"></span><button id="xReset" class="iconbtn rst" title="Reset: Placement back to its defaults"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:auto"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3"/><path d="M4.5 1.8v3.2h3.2"/></svg></button></div>
@@ -186,10 +186,6 @@
         <div class="field aEnvF"><label for="aES" title="The level held while the pad is held, after Decay">Sustain</label><input id="aES" type="range" min="0" max="1" step="0.05" data-def="0" data-pct><output></output></div>
         <div class="field aEnvF"><label for="aER">Release</label><input id="aER" type="range" min="0" step="1" data-def="4"><output></output></div>
         <div class="gbot"><canvas id="aScope" class="scope" title="Two cycles; the dot is now"></canvas></div>
-      </div>
-      <div data-pane="gfx" class="off">
-        <div class="sub" style="margin-top:0"><span title="Effects on this GIF alone (each costs a GPU pass)">GIF effects</span><span class="line"></span><button id="gfxReset" class="iconbtn" title="Reset all: Every effect of this GIF off and back to defaults"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" style="display:block;margin:auto"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3"/><path d="M4.5 1.8v3.2h3.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg></button></div>
-        <div id="gfxList"></div>
       </div>
     </div>
   </div>

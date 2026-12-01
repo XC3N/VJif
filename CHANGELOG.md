@@ -4,6 +4,13 @@ Versions follow `major.minor.patch`. 1.0 comes once VJif has been played live on
 recording uploaded to the platforms). Until then, minor versions add features and patch versions fix things.
 The version shows in the About panel (click the logo). What still needs testing by hand is in `TESTS.md`.
 
+## 0.99.50 — 2026/12/01
+
+The GIF section loses its FX tab.
+
+- GIF: the FX tab is gone (Transform, Play, Display, Auto stay). A GIF's own effects are edited at the GIF level of the effects editor at the bottom, which has every setting (the key, style and Amount the tab had, and more); All off there switches the GIF's effects off.
+- Nothing saved changes: effects already set on a GIF (in sets, copies, undo and presets) play as before. The tab's changed-dot is gone with it.
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
