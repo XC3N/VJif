@@ -46,6 +46,7 @@ const SH_VERT = `#version 300 es
 void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`;
 
 // ---- the GL side: one context for every shader pad; a program per distinct code (a few kept, the oldest let go) ----
+const SH_CHRES = new Float32Array([256, 256, 1, 256, 256, 1, 256, 256, 1, 256, 256, 1]), SH_CHT = new Float32Array(4);   // iChannelResolution / iChannelTime: the noise texture on all four
 const SH = { cv: null, gl: null, ext: null, progs: new Map(), noise: null, off: false, max: 8 };
 function shGL(){
   if (SH.gl && !SH.gl.isContextLost()) return SH.gl;
@@ -65,6 +66,7 @@ function shNoiseTex(gl){
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  for (let i = 0; i < 4; i++){ gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }   // iChannel0 to 3, once
   return SH.noise = t;
 }
 // the program for some code: started now (it may link in parallel), looked at when first drawn. Returns the entry: { p, state: 'wait' | 'ok' | 'err', err }
@@ -88,7 +90,10 @@ function shBuild(e, code, params){
 function shSettle(e){
   if (e.state !== 'wait') return true;
   const gl = SH.gl; if (SH.ext && !gl.getProgramParameter(e.p, SH.ext.COMPLETION_STATUS_KHR)) return false;
-  if (gl.getProgramParameter(e.p, gl.LINK_STATUS)){ e.state = 'ok'; e.u = {}; for (const q of e.params) e.u['vjP_' + q.name] = gl.getUniformLocation(e.p, 'vjP_' + q.name); for (const n of ['iResolution', 'iTime', 'iTimeDelta', 'iBeat', 'iBar', 'iFrame', 'iMouse', 'iDate', 'iSampleRate', 'iChannel0', 'iChannel1', 'iChannel2', 'iChannel3', 'iChannelResolution[0]', 'iChannelTime[0]']) e.u[n] = gl.getUniformLocation(e.p, n); }
+  if (gl.getProgramParameter(e.p, gl.LINK_STATUS)){ e.state = 'ok'; e.u = {}; for (const q of e.params) e.u['vjP_' + q.name] = gl.getUniformLocation(e.p, 'vjP_' + q.name); for (const n of ['iResolution', 'iTime', 'iTimeDelta', 'iBeat', 'iBar', 'iFrame', 'iMouse', 'iDate', 'iSampleRate', 'iChannel0', 'iChannel1', 'iChannel2', 'iChannel3', 'iChannelResolution[0]', 'iChannelTime[0]']) e.u[n] = gl.getUniformLocation(e.p, n);
+    // what never changes is set once here (the program has linked: asking about it no longer waits)
+    const u = e.u; gl.useProgram(e.p); for (let i = 0; i < 4; i++) gl.uniform1i(u['iChannel' + i], i);
+    gl.uniform3fv(u['iChannelResolution[0]'], SH_CHRES); gl.uniform1fv(u['iChannelTime[0]'], SH_CHT); gl.uniform4f(u.iMouse, 0, 0, 0, 0); gl.uniform1f(u.iSampleRate, 44100); }
   else {
     const log = (gl.getShaderInfoLog(e.fs) || '') + (gl.getShaderInfoLog(e.vs) || '') + (gl.getProgramInfoLog(e.p) || '');
     // the lines count from the user's own code, not from the header VJif puts in front of it
@@ -107,11 +112,9 @@ function shDraw(code, w, h, t, beat, bar, frame, dt, pv){
   gl.viewport(0, 0, w, h); gl.useProgram(e.p);
   const u = e.u, d = new Date();
   gl.uniform3f(u.iResolution, w, h, 1); gl.uniform1f(u.iTime, t); gl.uniform1f(u.iTimeDelta, dt); gl.uniform1f(u.iBeat, beat); gl.uniform1f(u.iBar, bar); gl.uniform1i(u.iFrame, frame);
-  gl.uniform4f(u.iMouse, 0, 0, 0, 0); gl.uniform4f(u.iDate, d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()); gl.uniform1f(u.iSampleRate, 44100);
+  gl.uniform4f(u.iDate, d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds());
   for (const q of e.params){ const v = pv && pv[q.name]; gl.uniform1f(u['vjP_' + q.name], typeof v === 'number' && isFinite(v) ? v : q.val); }
-  const tex = shNoiseTex(gl);
-  for (let i = 0; i < 4; i++){ gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u['iChannel' + i], i); }
-  gl.uniform3fv(u['iChannelResolution[0]'], new Float32Array([256, 256, 1, 256, 256, 1, 256, 256, 1, 256, 256, 1])); gl.uniform1fv(u['iChannelTime[0]'], new Float32Array(4));
+  shNoiseTex(gl);   // (bound to units 0 to 3 when it is made: nothing else in this context binds a texture)
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   return cv;
 }
@@ -155,7 +158,7 @@ function shTimes(c, g, now){
 }
 
 // ---- an instance: its own small canvas, drawn into before the picture is made ----
-const shSize = m => [Math.max(8, Math.round(W * m.gen.res)), Math.max(8, Math.round(H * m.gen.res))];
+const shSize = m => [Math.max(8, Math.round(CW * m.gen.res)), Math.max(8, Math.round(CH * m.gen.res))];   // a share of the canvas as it is rendered (Settings › Render scale), not of the output format
 function genInit(g){
   const m = g.media, [w, h] = shSize(m), cv = new OffscreenCanvas(w, h);
   g.gen = m.gen; g.genCx = cv.getContext('2d'); g.genT = -1; g.genF = 0; g.genAt = 0;
@@ -173,11 +176,14 @@ function genDrawInst(g, t, beat, bar){
     const m = g.media; if (!m.stillOk){ m.stillOk = true;   // the pool's and the pad tile's picture: the first real frame
       createImageBitmap(g.src[0]).then(bm => { const old = m.src; m.src = [bm]; old.forEach(f => f.close()); pads.forEach(p => p.gif && p.gif.media === m && renderPad(p.i)); renderPool(); }); } }
 }
-// every frame, for each visible shader clip (render.js frameList): redraw when the time moved
-function genUpdate(c, g, now){
-  const T = shTimes(c, g, now); if (T.t === g.genT && g.genPR === g.gpRev && g.src[0].width === shSize(g.media)[0]) return;
+// frameList works out each shader clip's moment (shTimes); the shader is drawn for it only when the clip is drawn (render.js
+// drawClipFrames), so a clip off screen costs nothing, and two clips of one pad at different moments (a scene being left
+// and the one arriving) each get their own picture. Redrawn only when the time, the variables or the size moved
+function genAt(g, T){
+  if (T.t === g.genT && g.genPR === g.gpRev && g.src[0].width === shSize(g.media)[0]) return;
   g.genT = T.t; g.genPR = g.gpRev; genDrawInst(g, T.t, T.beat, T.bar);
 }
+function genUpdate(c, g, now){ genAt(g, shTimes(c, g, now)); }
 
 // ---- media: a decoded shader file ----
 async function decodeShader(blob, name){

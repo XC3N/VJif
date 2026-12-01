@@ -19,6 +19,8 @@ Shader sources: a Shadertoy-style shader on a pad.
 - The Shader window is now a floating window like the pool: the pads stay playable behind it (Esc closes it).
 - Kaleido with Centre X / Y near an edge: the slice read from the picture now turns to face the middle of the frame as the centre moves (eased in over the first 15% of the move). Before, it always pointed one way, so a centre at the top edge read only from outside the frame and the effect went black. A centred kaleidoscope looks as before.
 - Colour › Swap colours on a shader pad: moving Merge threw an error (a colour read without a clip) that stopped the swatches and the slider from updating.
+- Shader pads follow Settings › Render scale: Drawn at ½ is half the canvas as it is rendered. At Render scale ½ a ½ shader was drawn at the full canvas size, four times the pixels.
+- A shader pad whose clip is off screen is not drawn; a pad in both scenes of a transition is drawn for each scene's own moment. The values that never change (the noise texture, its size) are set once, not every frame.
 - Not in this version: multipass buffers, a frame-time guard, LFOs on the variables, colour pickers for vec3 values, other channel inputs.
 
 ## 0.99.49 — 2026/11/19

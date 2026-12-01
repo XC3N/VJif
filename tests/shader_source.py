@@ -70,5 +70,11 @@ async def main():
     # a shader that does not compile never gets onto a pad
     r = await pg.evaluate("""(async () => { openShader(-1); $('#shCode').value = 'void mainImage(out vec4 c, in vec2 f){ c = vec3(1.0); }'; shRead(); const before = pool.length; await shaderOk(2); return [before === pool.length, !pads[2].gif]; })()""")
     print('bad', r); assert r == [True, True], r
+    # Render scale: a shader's size is a share of the canvas as rendered (at ½, a ½ shader is 480 wide, not 960); a clip off screen
+    # isn't drawn (its time stands still) and is again once it comes back
+    r = await pg.evaluate("""(async () => { const g = pads[3].gif, wait = ms => new Promise(r => setTimeout(r, ms)); g.sync = 'free'; setRenderSize(0.5); trigger(3); redraw.all = true; await wait(400); const w = g.src[0].width;
+      const cs = layers.flatMap(L => L.clips).filter(c => c.pad === 3); cs.forEach(c => c.x = 1e5); await wait(100); const t0 = g.genT; await wait(400); const off = g.genT === t0;
+      cs.forEach(c => c.x = 0); await wait(400); const back = g.genT !== t0; setRenderSize(1); await wait(300); return [w, off, back, g.src[0].width]; })()""")
+    print('scale', r); assert r == [480, True, True, 960], r
     print('ok'); await b.close()
 asyncio.run(main())
