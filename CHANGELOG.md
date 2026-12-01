@@ -4,6 +4,13 @@ Versions follow `major.minor.patch`. 1.0 comes once VJif has been played live on
 recording uploaded to the platforms). Until then, minor versions add features and patch versions fix things.
 The version shows in the About panel (click the logo). What still needs testing by hand is in `TESTS.md`.
 
+## 0.99.50 — 2026/12/01
+
+Drop a GIF on a layer card.
+
+- A GIF dropped on a Midground, Foreground or Overlay card (a file, a pool GIF, or a picture dragged from another web page) now loads into that layer's next empty pad and starts playing on the layer, as dropping on the Background card already did. Overlay uses the Global pads.
+- A picture from another page can only be fetched if its site allows it; if not, a message says so and suggests saving the file and dragging that in.
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
