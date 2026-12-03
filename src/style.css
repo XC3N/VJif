@@ -169,6 +169,7 @@ body.paddragging,body.paddragging *{cursor:grabbing!important}
 #fxEdit.pre #fxTgt{display:none}
 #fxEdit.pre.ent #fxTgt{display:grid}#fxEdit.pre.ent #fxStyle{display:flex}#fxEdit.ent #fxPreList{display:none}#fxEdit.pre.ent.rated #fxRateRow,#fxEdit.pre.ent:not(.sized) #fxRateRow,#fxEdit.pre.ent.sized #fxSizeRow{display:grid}
 #fxEdit.ent #fxMode,#fxEdit.ent #fxEnvRow{opacity:.5}
+#fxCenRow[hidden]{display:flex!important;visibility:hidden}   /* 0.99.50: Kaleido's Centre row keeps its place (blank) for every other effect, so the pane never changes height */
 .fxrow.envrow{height:auto;align-items:stretch}#fxEnvRow{flex:1 1 auto!important;display:grid;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto;gap:2px!important}
 .envhd{display:flex;align-items:center;gap:4px;font:600 12px/1 var(--sans);color:var(--muted)}   /* 0.99.5: a section heading like every other (it was spaced capitals) */.envhd .line{flex:1;height:1px;background:var(--edge)}
 .envhd .iconbtn{width:22px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center}.envrow>button{align-self:flex-end}.envhd .iconbtn.on{color:var(--sig);border-color:var(--sig)}

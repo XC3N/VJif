@@ -4,6 +4,12 @@ Versions follow `major.minor.patch`. 1.0 comes once VJif has been played live on
 recording uploaded to the platforms). Until then, minor versions add features and patch versions fix things.
 The version shows in the About panel (click the logo). What still needs testing by hand is in `TESTS.md`.
 
+## 0.99.50 — 2026/12/03
+
+The effect pane keeps its height.
+
+- Effects: Kaleido's Centre row (X / Y) now leaves its place blank for every other effect and style, so the pane is the same height for all of them and nothing below it moves when you switch effect (it grew by a row only for Kaleido).
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
