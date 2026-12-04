@@ -22,6 +22,9 @@ Shader sources: a Shadertoy-style shader on a pad.
 - Shader pads follow Settings › Render scale: Drawn at ½ is half the canvas as it is rendered. At Render scale ½ a ½ shader was drawn at the full canvas size, four times the pixels.
 - A shader pad whose clip is off screen is not drawn; a pad in both scenes of a transition is drawn for each scene's own moment. The values that never change (the noise texture, its size) are set once, not every frame.
 - Not in this version: multipass buffers, a frame-time guard, LFOs on the variables, colour pickers for vec3 values, other channel inputs.
+## 0.99.50 — 2026/12/01
+
+- GIF › Display › Shadow: X and Y now default to 0 (they started at 8). The sliders' double-click reset and the Shadow reset button go back to 0 too. Saved GIFs keep the offsets they were saved with.
 
 ## 0.99.49 — 2026/11/19
 
