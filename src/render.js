@@ -1,6 +1,6 @@
 // ---------- geometry ----------
 function baseSize(g, fit){
-  if (fit === 'auto' && g.media && g.media.text) return [g.w, g.h];   // lettering is drawn at output size
+  if (fit === 'auto' && g.media && (g.media.text || g.media.gen)) return [g.w, g.h];   // lettering is drawn at output size
   if (fit === 'auto'){
     // native pixels; big GIFs shrink to fit the frame, small sprites grow by a whole factor up to ~1/3 frame height
     if (g.w > W || g.h > H){ const s = Math.min(W / g.w, H / g.h); return [g.w * s, g.h * s]; }
@@ -169,6 +169,7 @@ function drawClipFx(ctx, c, g, img){
 }
 // a clip's picture: with Loop fade, the end of the loop's frame is drawn first and the start's frame over it at w (0..1)
 function drawClipFrames(ctx, e, g, it){
+  if (it.gt) genAt(g, it.gt);                       // a shader pad: drawn for this clip's moment, right before it is used
   if (it.u !== undefined && it.w < 1) drawClipFx(ctx, e, g, fxImage(g, it.u, e));
   drawClipFx(ctx, it.u !== undefined && it.w < 1 ? { ...e, alpha: (e.alpha ?? 1) * it.w } : e, g, fxImage(g, it.fi, e));
 }
@@ -247,7 +248,9 @@ function frameList(now, ls = layers, gifs = null){
       const g = gifs ? gifs[c.pad] : pads[c.pad].gif; if (!g) continue;
       const e = effClip(c, g); if (!(e.alpha > 0)) continue;
       const o = {}, fi = frameIndex(c, g, now, o);   // o.u / o.w: Loop fade, the frame under the dissolve and the share of the one above
-      items.push(o.u === undefined ? { g, e, fi } : { g, e, fi, u: o.u, w: o.w });
+      const it = o.u === undefined ? { g, e, fi } : { g, e, fi, u: o.u, w: o.w };
+      if (g.gen) it.gt = shTimes(c, g, now);           // a shader pad: its moment now (drawn when the clip is drawn, not here: off screen it isn't)
+      items.push(it);
     }
     out.push({ L, items });
   }
@@ -299,7 +302,7 @@ function sceneChanged(list, frozen, black, S = sceneSig){
   S.start(); S.add(frozen); S.add(black);
   if (!frozen) for (const { L, items } of list){
     S.add('|'); S.add(L.i); S.add(L.opacity); S.add(L.blend); S.add(L.fillOn && L.fill); S.add(L.mask && L.mask.on ? L.mask.mid + (L.mask.inv ? 'i' : '') : 0); S.add(maskRev);
-    for (const { g, e, fi, u, w } of items){ S.add(';'); S.add(e.id); S.add(fi); S.add(u); S.add(w); S.add(g.fxVer); S.add(g.crisp); S.add(!!g.nofx); if (g.gfx) S.add(objSig(g.gfx)); S.add(e.x); S.add(e.y); S.add(e.sx); S.add(e.sy); S.add(e.rot); S.add(e.fit); if (g.shadow && g.shadow.on) S.add(objSig(g.shadow));
+    for (const { g, e, fi, u, w, gt } of items){ S.add(';'); S.add(e.id); S.add(fi); S.add(gt ? gt.t : 0); S.add(g.gpRev); S.add(u); S.add(w); S.add(g.fxVer); S.add(g.crisp); S.add(!!g.nofx); if (g.gfx) S.add(objSig(g.gfx)); S.add(e.x); S.add(e.y); S.add(e.sx); S.add(e.sy); S.add(e.rot); S.add(e.fit); if (g.shadow && g.shadow.on) S.add(objSig(g.shadow));
       S.add(e.flipX); S.add(e.flipY); S.add(e.tile); S.add(e.cl); S.add(e.ct); S.add(e.cr); S.add(e.cb); S.add(e.alpha); S.add(e.blend); S.add(e.mask && e.mask.on ? e.mask.mid + (e.mask.inv ? 'i' : '') : 0); S.add(e.H); S.add(e.S); S.add(e.V); }
   }
   return S.changed();
