@@ -26,6 +26,13 @@ Shader sources: a Shadertoy-style shader on a pad.
 
 - GIF › Display › Shadow: X and Y now default to 0 (they started at 8). The sliders' double-click reset and the Shadow reset button go back to 0 too. Saved GIFs keep the offsets they were saved with.
 
+## 0.99.50 — 2026/12/01
+
+Drop a GIF on a layer card.
+
+- A GIF dropped on a Midground, Foreground or Overlay card (a file, a pool GIF, or a picture dragged from another web page) now loads into that layer's next empty pad and starts playing on the layer, as dropping on the Background card already did. Overlay uses the Global pads.
+- A picture from another page can only be fetched if its site allows it; if not, a message says so and suggests saving the file and dragging that in.
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
