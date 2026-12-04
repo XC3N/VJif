@@ -40,6 +40,12 @@ The GIF section loses its FX tab.
 - GIF: the FX tab is gone (Transform, Play, Display, Auto stay). A GIF's own effects are edited at the GIF level of the effects editor at the bottom, which has every setting (the key, style and Amount the tab had, and more); All off there switches the GIF's effects off.
 - Nothing saved changes: effects already set on a GIF (in sets, copies, undo and presets) play as before. The tab's changed-dot is gone with it.
 
+## 0.99.50 — 2026/12/03
+
+The effect pane keeps its height.
+
+- Effects: Kaleido's Centre row (X / Y) now leaves its place blank for every other effect and style, so the pane is the same height for all of them and nothing below it moves when you switch effect (it grew by a row only for Kaleido).
+
 ## 0.99.49 — 2026/11/19
 
 Kaleido: Zoom is back, and the centre moves.
