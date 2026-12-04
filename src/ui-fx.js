@@ -138,7 +138,7 @@ function paintFxPads(b){
 let preEd = null, preEdOf = -1;                      // an effect inside the selected preset being edited (its index), or null
 function syncFxUI(){ syncFxUI0(); if (fxModReady) syncFxMod();   // (the LFO box is set up at the end of this file)
   const gl = fxLvl === 'gif', g = gl && curGif(); $('#fxEdit').classList.toggle('gifl', gl && selFx < NFX); $('#fxEdit').classList.toggle('nogif', gl && !g);
-  segSet('#fxLvl', fxLvl); if (g && selFx < NFX && g.gfx) gfxTouch(g);   // the GIF's effects changed (or may have): redrawn, and its FX tab follows
+  segSet('#fxLvl', fxLvl); if (g && selFx < NFX && g.gfx) gfxTouch(g);   // the GIF's effects changed (or may have): redrawn
 }
 function syncFxUI0(){
   if (selFx !== preEdOf){ preEd = null; preEdOf = selFx; }

@@ -18,10 +18,11 @@ async def main():
     await pg.evaluate(f"selectPad({k})")
     r = await pg.evaluate("[...document.querySelectorAll('[data-pane=play] .trig')].map(e => e.classList.contains('dimmed'))"); assert not any(r), r
     # GIF FX stack
-    await pg.click('#gTabs [data-v=gfx]'); await pg.wait_for_timeout(300)
-    r = await pg.evaluate("""(() => { const row = document.querySelector('[data-gst=glitch]'), bs = [...row.querySelectorAll('button')]; const on = () => bs.filter(b => b.classList.contains('on')).map(b => b.dataset.v);
+    await pg.evaluate("fxLvl = 'gif'; syncFxUI(); selectFx(FXI.glitch)"); await pg.wait_for_timeout(300)
+    r = await pg.evaluate("""(() => { const row = $('#fxStyle'), bs = [...row.querySelectorAll('button')]; const on = () => bs.filter(b => b.classList.contains('on')).map(b => b.dataset.v);
       bs[0].click(); bs[1].click(); const a = on(); bs[0].click(); const b1 = on(), foc = bs.filter(b => b.classList.contains('focus')).map(b => b.dataset.v); bs[0].click(); const c = on(); return [a, b1, foc, c]; })()""")
     print('stack', r); assert len(r[0]) == 2 and len(r[1]) == 2 and len(r[2]) == 1 and len(r[3]) == 1, r
+    await pg.evaluate("fxLvl = 'out'; syncFxUI()")
     r = await pg.evaluate("(() => { maskOpen(3); const b = $('#maskShowBtn'); b.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, pointerId: 1})); const a = maskAdj; document.dispatchEvent(new PointerEvent('pointerup', {bubbles: true})); const s = $('#maskShow'); s.value = 0.8; s.dispatchEvent(new Event('input', {bubbles: true})); return [a, maskAdj, maskOpt.show]; })()")
     print('mask', r); assert r == [True, False, 0.8], r
     r = await pg.evaluate(f"""(async () => {{ maskClose(); selectPad({k}); fire({k}, clock.beat); await new Promise(r => setTimeout(r, 800)); const g = curGif(); g.shadow = {{ ...SHADOW_DEF, on: true, x: 0, y: 0, blur: 0, op: 1, col: '#ff0000' }}; syncShadowUI(g); redraw.all = true; await new Promise(r => setTimeout(r, 600));

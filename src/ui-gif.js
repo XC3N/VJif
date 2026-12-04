@@ -215,7 +215,7 @@ function syncAutoUI(g){
   $('#aES').value = A.es ?? 0; $('#aES').nextElementSibling.textContent = Math.round((A.es ?? 0) * 100) + '%';
   document.querySelectorAll('#gPanes .aEnvF').forEach(f => f.classList.toggle('dimmed', em === 'off'));
   ['#aShape', '#aPer', '#aGap', '#aGap2', '#aPh', '#aSk', '#aSync'].forEach(id => $(id).closest('.field').classList.toggle('dimmed', em === 'only'));   // Only: the envelope alone
-  $('#gTabs [data-v=auto]').classList.toggle('act', lfoAny(g)); syncGfxUI(g);
+  $('#gTabs [data-v=auto]').classList.toggle('act', lfoAny(g));
 }
 // change the edited LFO; touching any setting switches it on
 let aShift = false;   // Shift held while dragging an Auto slider: the change goes to every running LFO of this GIF (0.88)
@@ -536,42 +536,3 @@ document.querySelectorAll('#side > h2').forEach(h => { if (h.firstChild.textCont
   apply();
 });
 
-// ---- GIF › FX (0.97, ID-223): this GIF's own effects, each on / off with a style and an Amount ----
-let gfxBuilt = false; const gfxFocus = {}, gfxOpen = {};   // gfxOpen: effect id → its section shown / hidden by hand (else: shown while on)
-const gfxShown = id => { const g = curGif(), x = g && g.gfx && g.gfx[id]; return gfxOpen[id] ?? !!(x && x.on); };   // GIF effect id → style in focus (0.99.16; not saved)
-const gfxDef = id => ({ on: false, amt: 0.8, style: GFX_STYLES(id)[0][0] });
-function buildGfx(){
-  gfxBuilt = true;
-  $('#gfxList').innerHTML = GFX_IDS.map(id => { const d = FX_DEFS[FXI[id]];
-    return `<div class="sub gfxh" data-id="${id}"><span class="gfxn" title="${esc(d.title)} · click: show / hide its settings">${esc(d.name)}${fxIcon(id)}</span><span class="line"></span><button class="iconbtn gfxmore" data-gmore="${id}" title="All of ${esc(d.name)}'s settings in the effects editor (GIF level)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:block;margin:auto"><path d="M3 4h10M3 8h10M3 12h6"/><circle cx="12" cy="12" r="1.5"/></svg></button><label class="tog" title="${esc(d.name)} on / off"><input type="checkbox" data-gon="${id}"></label></div>
-      <div class="gfxrow" data-id="${id}"><div class="seg" data-gst="${id}">${GFX_STYLES(id).map(s => `<button data-v="${s[0]}" title="${esc(s[1])}: ${esc(s[2])}">${esc(STYLE_BTN[s[0]] || STYLE_SHORT[s[0]] || s[1])}</button>`).join('')}</div>
-      <input type="range" min="0.05" max="1" step="0.01" data-def="0.8" data-gamt="${id}" title="Amount"><output></output></div>`; }).join('');
-  const edit = (id, f) => { const g = curGif(); if (!g) return; const x = { ...gfxDef(id), ...((g.gfx && g.gfx[id]) || {}) }; f(x); g.gfx = { ...(g.gfx || {}), [id]: x };   /* a new object each time: the redraw check keys on it */ redraw.all = true; syncGfxUI(g); };
-  $('#gfxList').addEventListener('change', e => { const id = e.target.dataset.gon; if (id) edit(id, x => x.on = e.target.checked); });
-  $('#gfxList').addEventListener('input', e => { const id = e.target.dataset.gamt; if (id) edit(id, x => { x.amt = +e.target.value; x.on = true; }); });
-  // a style: switches the effect on with it (0.99: the row of an effect that was off ignored clicks). Glitch, Codec and CRT
-  // stack like the effect pads: a click takes a style in or out, right-click solos it, right-click again brings the stack back
-  const soloWas = {};
-  const gfxX = id => { const g = curGif(); return g ? { ...gfxDef(id), ...((g.gfx && g.gfx[id]) || {}) } : null; };
-  const gfxOnNow = id => { const X = gfxX(id); return !!(X && X.on); };
-  $('#gfxList').addEventListener('click', e => { const b = e.target.closest('[data-gst] button'); if (!b) return; const id = b.closest('[data-gst]').dataset.gst, i = FXI[id], v = b.dataset.v;
-    const P0 = styleParts(i, (gfxX(id) || {}).style);
-    if (FX_MULTI[id] && gfxOnNow(id) && P0.length > 1 && P0.includes(v) && gfxFocus[id] !== v){ gfxFocus[id] = v; syncGfxUI(curGif()); return; }   // 0.99.16: like the scene FX: a click on a lit style that isn't the one in focus selects it; the next click takes it out
-    edit(id, x => { if (!x.on){ x.on = true; if (!styleParts(i, x.style).includes(v)) x.style = v; } else x.style = styleToggle(i, x.style, v); delete soloWas[id]; const Q = styleParts(i, x.style); gfxFocus[id] = Q.includes(v) ? v : Q[Q.length - 1]; }); });
-  $('#gfxList').addEventListener('contextmenu', e => { const b = e.target.closest('[data-gst] button'); if (!b) return; e.preventDefault(); const id = b.closest('[data-gst]').dataset.gst, i = FXI[id], v = b.dataset.v;
-    edit(id, x => { x.on = true; if (!FX_MULTI[id]){ x.style = v; return; } const cur = styleNorm(i, x.style);
-      if (cur === v && soloWas[id]){ x.style = soloWas[id]; delete soloWas[id]; } else { if (cur !== v) soloWas[id] = cur; x.style = v; } }); });
-  $('#gfxReset').addEventListener('click', () => { const g = curGif(); if (!g) return; delete g.gfx; redraw.all = true; syncGfxUI(g); });
-  // 0.99.27 (ID-223): each effect's section folds; one that's off starts folded. The name shows / hides it; the list icon opens all its settings below
-  $('#gfxList').addEventListener('click', e => { const n = e.target.closest('.gfxn'); if (n){ const id = n.closest('.gfxh').dataset.id; gfxOpen[id] = !gfxShown(id); syncGfxUI(curGif()); return; }
-    const m = e.target.closest('[data-gmore]'); if (m){ const i = FXI[m.dataset.gmore]; if (fxLvl !== 'gif'){ fxLvl = 'gif'; Prefs.set('vjif-fxlvl', fxLvl); fxPadLv.length = 0; } selectFx(i); toast2(`${FX_DEFS[i].name} on this GIF: every setting in the effects editor below (GIF level)`); } });
-}
-function syncGfxUI(g){
-  if (!gfxReady || !g) return; if (!gfxBuilt) buildGfx();
-  for (const id of GFX_IDS){ const x = { ...gfxDef(id), ...((g.gfx && g.gfx[id]) || {}) };
-    $(`[data-gon="${id}"]`).checked = !!x.on;
-    const P = styleParts(FXI[id], x.style); $(`[data-gst="${id}"]`).querySelectorAll('button').forEach(b => { b.classList.toggle('on', P.includes(b.dataset.v)); b.classList.toggle('focus', FX_MULTI[id] && P.length > 1 && gfxFocus[id] === b.dataset.v && P.includes(b.dataset.v)); }); $(`[data-gst="${id}"]`).classList.toggle('hasfocus', !!(FX_MULTI[id] && P.length > 1 && gfxFocus[id] && P.includes(gfxFocus[id])));
-    const r = $(`[data-gamt="${id}"]`); r.value = x.amt; r.nextElementSibling.textContent = Math.round(x.amt * 100) + '%';
-    document.querySelector(`.gfxrow[data-id="${id}"]`).classList.toggle('off', !x.on); document.querySelector(`.gfxrow[data-id="${id}"]`).hidden = !gfxShown(id); document.querySelector(`.gfxh[data-id="${id}"]`).classList.toggle('folded', !gfxShown(id)); }   // (shown faint, but still takes clicks)
-  $('#gTabs [data-v=gfx]').classList.toggle('act', gfxOn(g));
-}
